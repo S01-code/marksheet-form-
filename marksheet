@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Complete Mark Sheet Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .marks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 15px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: 600;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #dee2e6;
+            margin-top: 30px;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .results-section.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .overall-result {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .total-marks {
+            font-size: 32px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .overall-percentage {
+            font-size: 26px;
+            color: #495057;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .overall-grade {
+            font-size: 60px;
+            font-weight: 900;
+            margin: 15px 0;
+            text-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .grade.A { color: #28a745; }
+        .grade.B { color: #007bff; }
+        .grade.C { color: #ffc107; }
+        .grade.D { color: #fd7e14; }
+        .grade.F { color: #dc3545; }
+
+        .grade-description {
+            font-size: 20px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .subjects-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .subjects-table th,
+        .subjects-table td {
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .subjects-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .subject-marks {
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .subject-percentage {
+            font-size: 16px;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .subject-grade {
+            font-size: 24px;
+            font-weight: 800;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 25px auto 0;
+            display: block;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .marks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .overall-grade {
+                font-size: 48px;
+            }
+            
+            .subjects-table {
+                font-size: 14px;
+            }
+            
+            .subjects-table th,
+            .subjects-table td {
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Complete Mark Sheet</h1>
+            <p class="subtitle">Detailed Report with Individual Subject Analysis</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">📝 Enter Your Marks</h2>
+                <div class="marks-grid">
+                    <div class="input-group">
+                        <label for="math">📐 Mathematics (100)</label>
+                        <input type="number" id="math" min="0" max="100" placeholder="0-100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="science">🔬 Physics (100)</label>
+                        <input type="number" id="physics" min="0" max="100" placeholder="0-100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="chemistry">⚗️ Chemistry (100)</label>
+                        <input type="number" id="chemistry" min="0" max="100" placeholder="0-100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="biology">🧬 Biology (100)</label>
+                        <input type="number" id="biology" min="0" max="100" placeholder="0-100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="english">📖 English (100)</label>
+                        <input type="number" id="english" min="0" max="100" placeholder="0-100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="history">🏛️ History (100)</label>
+                        <input type="number" id="history" min="0" max="100" placeholder="0-100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="overall-result">
+                    <div class="total-marks" id="totalMarks">Total: 0/600</div>
+                    <div class="overall-percentage" id="overallPercentage">Overall: 0%</div>
+                    <div class="overall-grade A" id="overallGrade">A</div>
+                    <div class="grade-description" id="overallGradeDesc">Enter marks to see results</div>
+                </div>
+
+                <h3 style="text-align: center; margin-bottom: 20px; color: #2c3e50;">📊 Subject-wise Performance</h3>
+                <table class="subjects-table" id="subjectsTable">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Marks Obtained</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="reset-btn" onclick="resetAll()">🔄 Reset All Marks</button>
+        </div>
+    </div>
+
+    <script>
+        const subjects = [
+            { id: 'math', name: 'Mathematics', emoji: '📐' },
+            { id: 'physics', name: 'Physics', emoji: '🔬' },
+            { id: 'chemistry', name: 'Chemistry', emoji: '⚗️' },
+            { id: 'biology', name: 'Biology', emoji: '🧬' },
+            { id: 'english', name: 'English', emoji: '📖' },
+            { id: 'history', name: 'History', emoji: '🏛️' }
+        ];
+
+        const maxMarksPerSubject = 100;
+        const totalMaxMarks = subjects.length * maxMarksPerSubject;
+
+        // Add event listeners
+        subjects.forEach(subject => {
+            const input = document.getElementById(subject.id);
+            input.addEventListener('input', calculateAll);
+            input.addEventListener('keyup', calculateAll);
+        });
+
+        function calculateAll() {
+            let totalMarks = 0;
+            let validInputs = 0;
+            const subjectResults = [];
+
+            subjects.forEach(subject => {
+                const marks = parseFloat(document.getElementById(subject.id).value) || 0;
+                const cappedMarks = Math.min(Math.max(marks, 0), maxMarksPerSubject);
+                const percentage = (cappedMarks / maxMarksPerSubject) * 100;
+                const gradeObj = getGrade(percentage);
+                
+                totalMarks += cappedMarks;
+                if (marks > 0) validInputs++;
+
+                subjectResults.push({
+                    name: subject.name,
+                    emoji: subject.emoji,
+                    marks: cappedMarks,
+                    percentage: percentage,
+                    grade: gradeObj.letter,
+                    gradeDesc: gradeObj.desc
+                });
+            });
+
+            const overallPercentage = (totalMarks / totalMaxMarks) * 100;
+            const overallGradeObj = getGrade(overallPercentage);
+
+            updateDisplay(totalMarks, overallPercentage, overallGradeObj, subjectResults, validInputs > 0);
+        }
+
+        function getGrade(percentage) {
+            if (percentage >= 90) return { letter: 'A', desc: 'Outstanding' };
+            if (percentage >= 80) return { letter: 'B', desc: 'Excellent' };
+            if (percentage >= 70) return { letter: 'C', desc: 'Very Good' };
+            if (percentage >= 60) return { letter: 'D', desc: 'Good' };
+            if (percentage >= 50) return { letter: 'E', desc: 'Average' };
+            return { letter: 'F', desc: 'Needs Improvement' };
+        }
+
+        function updateDisplay(totalMarks, overallPercentage, overallGradeObj, subjectResults, showResults) {
+            // Update overall results
+            document.getElementById('totalMarks').textContent = `Total: ${Math.round(totalMarks)}/${totalMaxMarks}`;
+            document.getElementById('overallPercentage').textContent = `Overall: ${overallPercentage.toFixed(1)}%`;
+            document.getElementById('overallGrade').textContent = overallGradeObj.letter;
+            document.getElementById('overallGrade').className = `overall-grade ${overallGradeObj.letter}`;
+            document.getElementById('overallGradeDesc').textContent = overallGradeObj.desc;
+
+            // Update subjects table
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            subjectResults.forEach(subject => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${subject.emoji} ${subject.name}</strong></td>
+                    <td class="subject-marks">${subject.marks}/100</td>
+                    <td class="subject-percentage">${subject.percentage.toFixed(1)}%</td>
+                    <td class="subject-grade ${subject.grade}">${subject.grade}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Show/hide results
+            const resultsSection = document.getElementById('resultsSection');
+            if (showResults) {
+                resultsSection.classList.add('show');
+            } else {
+                resultsSection.classList.remove('show');
+            }
+        }
+
+        function resetAll() {
+            subjects.forEach(subject => {
+                document.getElementById(subject.id).value = '';
+            });
+            document.getElementById('resultsSection').classList.remove('show');
+        }
+
+        // Initial calculation
+        calculateAll();
+    </script>
+</body>
+</html>
